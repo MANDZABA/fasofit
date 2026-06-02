@@ -1,0 +1,23 @@
+from django.contrib.auth.models import AbstractUser
+from django.db import models
+
+class User(AbstractUser):
+    ROLE_CHOICES = [
+        ('client', 'Client'),
+        ('couturier', 'Couturier'),
+        ('designer', 'Designer'),
+        ('point_mesure', 'Point de Mesure'),
+        ('livreur', 'Livreur'),
+        ('admin', 'Admin'),
+    ]
+    
+    role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='client')
+    phone_number = models.CharField(max_length=15, unique=True, help_text="Format: +226XXXXXXXX")
+    is_verified = models.BooleanField(default=False)
+
+    # On utilise le numéro de téléphone comme identifiant principal au lieu du username
+    USERNAME_FIELD = 'phone_number'
+    REQUIRED_FIELDS = ['username', 'email', 'role']
+
+    def __str__(self):
+        return f"{self.phone_number} - {self.get_role_display()}"
