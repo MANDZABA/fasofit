@@ -3,6 +3,8 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.pyd
+*.pyc
+*.pyo
 *.so
 *.egg
 *.egg-info/

@@ -1,3 +1,9 @@
 {
-    "python-envs.defaultEnvManager": "ms-python.python:system"
+    "python-envs.defaultEnvManager": "ms-python.python:system",
+    "netbeans.jdkhome": "c:\\jdk-25.0.3",
+    "netbeans.project.jdkhome": "c:\\jdk-25.0.3",
+    "terminal.integrated.env.windows": {
+        "JAVA_HOME": "c:\\jdk-25.0.3",
+        "PATH": "c:\\jdk-25.0.3\\bin;${env:PATH}"
+    }
 }

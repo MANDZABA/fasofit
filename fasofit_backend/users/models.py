@@ -20,4 +20,11 @@ class User(AbstractUser):
     REQUIRED_FIELDS = ['username', 'email', 'role']
 
     def __str__(self):
-        return f"{self.phone_number} - {self.get_role_display()}"
+        # On récupère le prénom et le nom de l'utilisateur
+        nom_complet = f"{self.first_name} {self.last_name}".strip()
+        
+        # Si le nom complet est renseigné, on l'affiche. 
+        # Sinon, on affiche le nom d'utilisateur (username) accompagné du téléphone pour s'y retrouver.
+        if nom_complet:
+            return nom_complet
+        return f"{self.username} ({self.phone_number})"
