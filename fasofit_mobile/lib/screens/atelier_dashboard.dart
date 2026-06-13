@@ -191,7 +191,7 @@ class DashboardTab extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CircleAvatar(
-            backgroundColor: color.withOpacity(0.1),
+            backgroundColor: color.withValues(alpha: 0.1),
             child: Icon(icon, color: iconColor ?? color),
           ),
           const SizedBox(height: 12),
@@ -390,8 +390,8 @@ class _ProductionTabState extends State<ProductionTab> {
                             ),
                           ),
                           backgroundColor: order["status"] == "Prêt"
-                              ? AppColors.primary.withOpacity(0.1)
-                              : AppColors.secondary.withOpacity(0.2),
+                              ? AppColors.primary.withValues(alpha: 0.1)
+                              : AppColors.secondary.withValues(alpha: 0.2),
                         ),
                       ],
                     ),
