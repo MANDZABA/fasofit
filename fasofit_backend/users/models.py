@@ -13,6 +13,7 @@ class User(AbstractUser):
     
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='client')
     phone_number = models.CharField(max_length=15, unique=True, help_text="Format: +226 XX XX XX XX")
+    full_name = models.CharField(max_length=255, blank=True)
     profile_picture = models.ImageField(upload_to='profiles/', null=True, blank=True)
     is_verified = models.BooleanField(default=False)
 

@@ -1,15 +1,6 @@
 import 'package:fasofit_mobile/services/api_service.dart';
 import 'package:flutter/material.dart';
-
-class AppColors {
-  static const Color primary = Color(0xFF009E49); // Vert Faso
-  static const Color secondary = Color(0xFFFFD700); // Or / Jaune
-  static const Color background = Color(0xFFF8F9FA);
-  static const Color textDark = Color(0xFF212529);
-  static const Color textLight = Color(0xFF6C757D);
-  static const Color white = Color(0xFFFFFFFF);
-  static const Color cardBg = Color(0xFFFFFFFF);
-}
+import '../main.dart';
 
 class AtelierDashboard extends StatefulWidget {
   final String token; // Passe le token récupéré à la connexion
