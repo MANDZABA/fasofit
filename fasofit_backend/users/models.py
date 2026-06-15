@@ -30,3 +30,7 @@ class User(AbstractUser):
         if nom_complet:
             return nom_complet
         return f"{self.username} ({self.phone_number})"
+    
+    def get_full_name(self):
+        nom_complet = f"{self.first_name} {self.last_name}".strip()
+        return nom_complet if nom_complet else self.full_name    

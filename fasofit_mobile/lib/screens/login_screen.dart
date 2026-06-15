@@ -1,9 +1,8 @@
 // lib/screens/auth/login_screen.dart
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import '../../providers/auth_provider.dart';
-import '../../models/country_codes.dart';
+import '../providers/auth_provider.dart';
+import '../models/country_codes.dart';
 import 'atelier_dashboard.dart';
 import 'signup_screen.dart';
 import 'otp_screen.dart';
@@ -277,37 +276,13 @@ class _LoginScreenState extends State<LoginScreen>
                 keyboardType: TextInputType.phone,
                 validator: (v) {
                   if (v == null || v.isEmpty) return "Champ requis";
+                  final cleanPhone = v.replaceAll(RegExp(r'\D'), '');
+                  if (cleanPhone.length != _selectedCountry.maxLength) {
+                    return "${_selectedCountry.maxLength} chiffres requis";
+                  }
                   return null;
                 },
-                decoration: InputDecoration(
-                  hintText: "XX XX XX XX",
-                  hintStyle: const TextStyle(color: Color(0xFF9CA3AF)),
-                  filled: true,
-                  fillColor: const Color(0xFFF9FAFB),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFD1D5DB)),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFD1D5DB)),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(
-                      color: Color(0xFF1A1A2E),
-                      width: 1.5,
-                    ),
-                  ),
-                  errorBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFDC2626)),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
-                  ),
-                ),
+                decoration: _inputDecoration(_selectedCountry.phoneHint),
               ),
             ),
           ],
@@ -334,7 +309,7 @@ class _LoginScreenState extends State<LoginScreen>
           obscureText: _obscurePassword,
           validator: (v) {
             if (v == null || v.isEmpty) return "Champ requis";
-            if (v.length < 6) return "Minimum 6 caractères";
+            if (v.length < 8) return "Minimum 8 caractères";
             return null;
           },
           decoration: InputDecoration(
@@ -520,6 +495,32 @@ class _LoginScreenState extends State<LoginScreen>
           ),
         ),
       ],
+    );
+  }
+
+  InputDecoration _inputDecoration(String hint) {
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 14),
+      filled: true,
+      fillColor: const Color(0xFFF9FAFB),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFFD1D5DB)),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFFD1D5DB)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFF1A1A2E), width: 1.5),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFFDC2626)),
+      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     );
   }
 }

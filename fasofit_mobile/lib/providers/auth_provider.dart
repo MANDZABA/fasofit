@@ -53,7 +53,7 @@ class AuthProvider extends ChangeNotifier {
       notifyListeners();
       return true;
     } else {
-      _errorMessage = "Numéro ou mot de passe incorrect";
+      _errorMessage = "Numero ou mot de passe incorrect";
       notifyListeners();
       return false;
     }
@@ -65,6 +65,8 @@ class AuthProvider extends ChangeNotifier {
     required String phoneNumber,
     required String password,
     required String role,
+    String? nomAtelier,
+    String? ville,
   }) async {
     _isLoading = true;
     _errorMessage = null;
@@ -75,6 +77,8 @@ class AuthProvider extends ChangeNotifier {
       phoneNumber: phoneNumber,
       password: password,
       role: role,
+      nomAtelier: nomAtelier,
+      ville: ville,
     );
 
     _isLoading = false;
@@ -88,6 +92,44 @@ class AuthProvider extends ChangeNotifier {
       return true;
     } else {
       _errorMessage = "Erreur lors de l'inscription";
+      notifyListeners();
+      return false;
+    }
+  }
+
+  // Completer le profil apres OTP
+  Future<bool> completeProfile({
+    required String phoneNumber,
+    required String fullName,
+    required String password,
+    required String role,
+    String? nomAtelier,
+    String? ville,
+  }) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    final data = await ApiService.completeProfile(
+      phoneNumber: phoneNumber,
+      fullName: fullName,
+      password: password,
+      role: role,
+      nomAtelier: nomAtelier,
+      ville: ville,
+    );
+
+    _isLoading = false;
+
+    if (data != null) {
+      _isAuthenticated = true;
+      _userToken = data['access'];
+      _userRole = data['role'];
+      _userName = data['full_name'];
+      notifyListeners();
+      return true;
+    } else {
+      _errorMessage = "Erreur lors de la finalisation du profil";
       notifyListeners();
       return false;
     }

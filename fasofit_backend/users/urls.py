@@ -1,5 +1,6 @@
 from django.urls import path
 from .views import (
+    CompleteProfileView,
     ProfileView,
     RequestOTPView,
     VerifyOTPView,
@@ -12,4 +13,6 @@ urlpatterns = [
     path('request-otp/', RequestOTPView.as_view(), name='request_otp'),
     path('verify-otp/', VerifyOTPView.as_view(), name='verify_otp'),
     path('profile/', ProfileView.as_view(), name='user-profile'),
+    path('complete-profile/', CompleteProfileView.as_view(), name='complete-profile'),
+    
 ]

@@ -19,15 +19,19 @@ class RegisterView(APIView):
         password = request.data.get('password')
         role = request.data.get('role', 'client')
 
+        # Champs atelier (optionnels, seulement pour couturier/designer)
+        nom_atelier = request.data.get('nom_atelier', '')
+        ville = request.data.get('ville', '')
+
         if not all([phone_number, password]):
             return Response(
                 {'error': 'Telephone et mot de passe requis'},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        if len(password) < 6:
+        if len(password) < 8:
             return Response(
-                {'error': 'Le mot de passe doit contenir au moins 6 caracteres'},
+                {'error': 'Le mot de passe doit contenir au moins 8 caracteres'},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -37,6 +41,19 @@ class RegisterView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
+        # Validation pour couturier/designer
+        if role in ['couturier', 'designer']:
+            if not nom_atelier:
+                return Response(
+                    {'error': 'Le nom de l\'atelier est requis pour un compte createur'},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            if not ville:
+                return Response(
+                    {'error': 'La ville est requise pour un compte createur'},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
         user = User.objects.create_user(
             username=phone_number,
             phone_number=phone_number,
@@ -45,6 +62,15 @@ class RegisterView(APIView):
             role=role,
             email='',
         )
+
+        # Creer l'atelier pour couturier/designer
+        if role in ['couturier', 'designer']:
+            from ateliers.models import Atelier
+            Atelier.objects.create(
+                user=user,
+                nom_atelier=nom_atelier,
+                ville=ville,
+            )
 
         refresh = RefreshToken.for_user(user)
 
@@ -146,6 +172,46 @@ class VerifyOTPView(APIView):
             return Response({"error": "Code OTP invalide ou expire."}, status=status.HTTP_400_BAD_REQUEST)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+class CompleteProfileView(APIView):
+    def post(self, request):
+        phone_number = request.data.get('phone_number')
+        full_name = request.data.get('full_name', '')
+        password = request.data.get('password')
+        role = request.data.get('role', 'client')
+        nom_atelier = request.data.get('nom_atelier', '')
+        ville = request.data.get('ville', '')
+
+        if not all([phone_number, password, full_name]):
+            return Response({'error': 'Champs requis manquants'}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            user = User.objects.get(phone_number=phone_number)
+        except User.DoesNotExist:
+            return Response({'error': 'Utilisateur non trouve'}, status=status.HTTP_404_NOT_FOUND)
+
+        # Mettre à jour l'utilisateur
+        user.full_name = full_name
+        user.set_password(password)
+        user.role = role
+        user.save()
+
+        # Creer l'atelier si createur
+        if role in ['couturier', 'designer'] and nom_atelier:
+            from ateliers.models import Atelier
+            Atelier.objects.get_or_create(
+                user=user,
+                defaults={'nom_atelier': nom_atelier, 'ville': ville}
+            )
+
+        refresh = RefreshToken.for_user(user)
+        return Response({
+            'message': 'Profil complete',
+            'access': str(refresh.access_token),
+            'refresh': str(refresh),
+            'role': user.role,
+            'full_name': user.full_name,
+        }, status=status.HTTP_200_OK)
+    
 
 class ProfileView(APIView):
     permission_classes = [IsAuthenticated]

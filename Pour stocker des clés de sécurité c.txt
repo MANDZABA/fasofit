@@ -1,0 +1,18 @@
+Pour stocker des clés de sécurité comme les tokens JWT, on n'utilise pas shared_preferences (qui stocke en texte clair), mais flutter_secure_storage qui chiffre les données sur le téléphone.
+
+Dans le terminal de ton projet Flutter, ajoute le package :
+flutter pub add flutter_secure_storage
+
+password:
+admin:ULRICH/7222240 r00t21
+Fasofit Ulrich Ur00tpass
+70000001 = 12345678
+
+Belstech
+facebook:BelsTech@26.
+insta:
+TikTok :BelsTech@26$
+linkedin
+MAC: Belstech@26
+
+curl -X POST http://127.0.0.1:8000/api/users/login/ \ -H "Content-Type: application/json" \ -d '{"phone_number":"+22670000001","password":"12345678"}'

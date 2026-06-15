@@ -11,6 +11,49 @@ class CountryCode {
     required this.flag,
     required this.regexPattern,
   });
+
+  // Retourne le hint adapté au format du pays
+  String get phoneHint {
+    switch (code) {
+      case '+221': // Sénégal - 9 chiffres
+        return 'XX XXX XX XX';
+      case '+233': // Ghana - 9 chiffres
+        return 'XX XXX XX XX';
+      case '+234': // Nigéria - 10 chiffres
+        return 'XXX XXX XXXX';
+      case '+238': // Cap-Vert - 7 chiffres
+        return 'XXX XX XX';
+      case '+220': // Gambie - 7 chiffres
+        return 'XXX XX XX';
+      case '+231': // Liberia - 7/8 chiffres
+        return 'XXXX XXXX';
+      case '+245': // Guinée-Bissau - 7 chiffres
+        return 'XXX XX XX';
+      default: // 8 chiffres
+        return 'XX XX XX XX';
+    }
+  }
+
+  int get maxLength {
+    switch (code) {
+      case '+221':
+        return 9; // Sénégal
+      case '+233':
+        return 9; // Ghana
+      case '+234':
+        return 10; // Nigéria
+      case '+238':
+        return 7; // Cap-Vert
+      case '+220':
+        return 7; // Gambie
+      case '+231':
+        return 8; // Liberia
+      case '+245':
+        return 7; // Guinée-Bissau
+      default:
+        return 8; // Burkina, Bénin, CI, Mali, Niger, Togo, etc.
+    }
+  }
 }
 
 // Liste des pays d'Afrique de l'Ouest

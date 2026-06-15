@@ -3,7 +3,7 @@ import 'package:fasofit_mobile/screens/atelier_dashboard.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
-import '../../models/country_codes.dart';
+import '../models/country_codes.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -19,6 +19,8 @@ class _SignupScreenState extends State<SignupScreen>
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+  final _nomAtelierController = TextEditingController();
+  final _villeController = TextEditingController();
 
   CountryCode _selectedCountry = westAfricanCountries[1];
   String _selectedRole = 'couturier';
@@ -54,6 +56,8 @@ class _SignupScreenState extends State<SignupScreen>
     _phoneController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
+    _nomAtelierController.dispose();
+    _villeController.dispose();
     _animationController.dispose();
     super.dispose();
   }
@@ -62,6 +66,9 @@ class _SignupScreenState extends State<SignupScreen>
     final local = _phoneController.text.trim().replaceAll(RegExp(r'\D'), '');
     return '${_selectedCountry.code}$local';
   }
+
+  bool get _isCreator =>
+      _selectedRole == 'couturier' || _selectedRole == 'designer';
 
   Future<void> _handleSignup() async {
     if (!_formKey.currentState!.validate()) return;
@@ -84,6 +91,8 @@ class _SignupScreenState extends State<SignupScreen>
       phoneNumber: _getFullPhoneNumber(),
       password: _passwordController.text.trim(),
       role: _selectedRole,
+      nomAtelier: _isCreator ? _nomAtelierController.text.trim() : null,
+      ville: _isCreator ? _villeController.text.trim() : null,
     );
 
     if (!mounted) return;
@@ -136,6 +145,15 @@ class _SignupScreenState extends State<SignupScreen>
                     const SizedBox(height: 18),
                     _buildRoleSelector(),
                     const SizedBox(height: 18),
+
+                    // CHAMPS ATELIER - Affiches seulement pour createur
+                    if (_isCreator) ...[
+                      _buildNomAtelierField(),
+                      const SizedBox(height: 18),
+                      _buildVilleField(),
+                      const SizedBox(height: 18),
+                    ],
+
                     _buildPasswordField(),
                     const SizedBox(height: 18),
                     _buildConfirmPasswordField(),
@@ -156,6 +174,9 @@ class _SignupScreenState extends State<SignupScreen>
     );
   }
 
+  // ========================================================
+  // HEADER
+  // ========================================================
   Widget _buildHeader() {
     return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -178,6 +199,9 @@ class _SignupScreenState extends State<SignupScreen>
     );
   }
 
+  // ========================================================
+  // ERREUR
+  // ========================================================
   Widget _buildError() {
     return Consumer<AuthProvider>(
       builder: (_, auth, __) {
@@ -216,6 +240,9 @@ class _SignupScreenState extends State<SignupScreen>
     );
   }
 
+  // ========================================================
+  // NOM COMPLET
+  // ========================================================
   Widget _buildFullNameField() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -243,6 +270,9 @@ class _SignupScreenState extends State<SignupScreen>
     );
   }
 
+  // ========================================================
+  // TELEPHONE
+  // ========================================================
   Widget _buildPhoneField() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -290,9 +320,13 @@ class _SignupScreenState extends State<SignupScreen>
                 keyboardType: TextInputType.phone,
                 validator: (v) {
                   if (v == null || v.isEmpty) return "Champ requis";
+                  final cleanPhone = v.replaceAll(RegExp(r'\D'), '');
+                  if (cleanPhone.length != _selectedCountry.maxLength) {
+                    return "${_selectedCountry.maxLength} chiffres requis";
+                  }
                   return null;
                 },
-                decoration: _inputDecoration("XX XX XX XX"),
+                decoration: _inputDecoration(_selectedCountry.phoneHint),
               ),
             ),
           ],
@@ -301,6 +335,9 @@ class _SignupScreenState extends State<SignupScreen>
     );
   }
 
+  // ========================================================
+  // ROLE
+  // ========================================================
   Widget _buildRoleSelector() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -356,6 +393,71 @@ class _SignupScreenState extends State<SignupScreen>
     );
   }
 
+  // ========================================================
+  // NOM ATELIER (NOUVEAU)
+  // ========================================================
+  Widget _buildNomAtelierField() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          "Nom de l'atelier",
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF374151),
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextFormField(
+          controller: _nomAtelierController,
+          textCapitalization: TextCapitalization.words,
+          validator: (v) {
+            if (_isCreator && (v == null || v.trim().isEmpty)) {
+              return "Champ requis";
+            }
+            return null;
+          },
+          decoration: _inputDecoration("Ex: Atelier Kone Creation"),
+        ),
+      ],
+    );
+  }
+
+  // ========================================================
+  // VILLE (NOUVEAU)
+  // ========================================================
+  Widget _buildVilleField() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          "Ville",
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF374151),
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextFormField(
+          controller: _villeController,
+          textCapitalization: TextCapitalization.words,
+          validator: (v) {
+            if (_isCreator && (v == null || v.trim().isEmpty)) {
+              return "Champ requis";
+            }
+            return null;
+          },
+          decoration: _inputDecoration("Ex: Ouagadougou"),
+        ),
+      ],
+    );
+  }
+
+  // ========================================================
+  // MOT DE PASSE
+  // ========================================================
   Widget _buildPasswordField() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -374,10 +476,10 @@ class _SignupScreenState extends State<SignupScreen>
           obscureText: _obscurePassword,
           validator: (v) {
             if (v == null || v.isEmpty) return "Champ requis";
-            if (v.length < 6) return "Minimum 6 caracteres";
+            if (v.length < 8) return "Minimum 8 caracteres";
             return null;
           },
-          decoration: _inputDecoration("Minimum 6 caracteres").copyWith(
+          decoration: _inputDecoration("Minimum 8 caracteres").copyWith(
             suffixIcon: IconButton(
               onPressed: () =>
                   setState(() => _obscurePassword = !_obscurePassword),
@@ -395,6 +497,9 @@ class _SignupScreenState extends State<SignupScreen>
     );
   }
 
+  // ========================================================
+  // CONFIRMER MOT DE PASSE
+  // ========================================================
   Widget _buildConfirmPasswordField() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -436,6 +541,9 @@ class _SignupScreenState extends State<SignupScreen>
     );
   }
 
+  // ========================================================
+  // CHECKBOX CONDITIONS
+  // ========================================================
   Widget _buildTermsCheckbox() {
     return Row(
       children: [
@@ -481,6 +589,9 @@ class _SignupScreenState extends State<SignupScreen>
     );
   }
 
+  // ========================================================
+  // BOUTON
+  // ========================================================
   Widget _buildSignupButton() {
     return Consumer<AuthProvider>(
       builder: (_, auth, __) {
@@ -516,6 +627,9 @@ class _SignupScreenState extends State<SignupScreen>
     );
   }
 
+  // ========================================================
+  // LIEN CONNEXION
+  // ========================================================
   Widget _buildLoginLink() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -539,6 +653,9 @@ class _SignupScreenState extends State<SignupScreen>
     );
   }
 
+  // ========================================================
+  // STYLE INPUT
+  // ========================================================
   InputDecoration _inputDecoration(String hint) {
     return InputDecoration(
       hintText: hint,

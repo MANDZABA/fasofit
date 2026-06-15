@@ -25,6 +25,7 @@ class ModeleCatalogueSerializer(serializers.ModelSerializer):
             'titre', 
             'description', 
             'categorie', 
+            'genre',
             'prix_de_base', 
             'delai_execution_jours', 
             'est_tendance', 

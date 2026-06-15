@@ -3,8 +3,9 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticatedOrReadOnly, IsAuthenticated
 from django.db.models import Q
-from .models import ModeleCatalogue
+from .models import ImageModele, ModeleCatalogue
 from .serializers import ModeleCatalogueSerializer
+from .models import ImageModele
 
 class CataloguePublicViewSet(viewsets.ReadOnlyModelViewSet):
     """
@@ -15,19 +16,20 @@ class CataloguePublicViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [IsAuthenticatedOrReadOnly]
 
     def get_queryset(self):
-        # Utilisation de select_related/prefetch_related pour optimiser les requêtes SQL (évite le problème N+1)
         queryset = ModeleCatalogue.objects.all().prefetch_related('images').select_related('atelier__user')
         
-        # Récupération des filtres avancés depuis les query parameters (ex: ?categorie=pagne&ville=Ouagadougou)
         categorie = self.request.query_params.get('categorie')
         prix_max = self.request.query_params.get('prix_max')
         delai_max = self.request.query_params.get('delai_max')
         ville = self.request.query_params.get('ville')
         search = self.request.query_params.get('search')
         tendance = self.request.query_params.get('tendance')
+        genre = self.request.query_params.get('genre')  # ← AJOUTE
 
         if categorie:
             queryset = queryset.filter(categorie=categorie)
+        if genre:                                        # ← AJOUTE
+            queryset = queryset.filter(genre=genre)
         if prix_max:
             queryset = queryset.filter(prix_de_base__lte=prix_max)
         if delai_max:
@@ -37,7 +39,6 @@ class CataloguePublicViewSet(viewsets.ReadOnlyModelViewSet):
         if tendance == 'true':
             queryset = queryset.filter(est_tendance=True)
         if search:
-            # Recherche textuelle globale : cherche dans le titre, la description (style, tissu...)
             queryset = queryset.filter(Q(titre__icontains=search) | Q(description__icontains=search))
             
         return queryset
@@ -70,5 +71,16 @@ class CatalogueAtelierViewSet(viewsets.ModelViewSet):
         return ModeleCatalogue.objects.none()
 
     def perform_create(self, serializer):
-        # Attache automatiquement la création à l'atelier du couturier connecté
-        serializer.save(atelier=self.request.user.atelier)
+        modele = serializer.save(atelier=self.request.user.atelier)
+        images = self.request.FILES.getlist('images')
+        for img in images:
+            ImageModele.objects.create(modele=modele, image=img)
+
+    @action(detail=True, methods=['post'], url_path='add-image')
+    def add_image(self, request, pk=None):
+        modele = self.get_object()
+        image_file = request.FILES.get('image')
+        if image_file:
+            ImageModele.objects.create(modele=modele, image=image_file)
+            return Response({'message': 'Image ajoutee'}, status=status.HTTP_201_CREATED)
+        return Response({'error': 'Aucune image'}, status=status.HTTP_400_BAD_REQUEST)

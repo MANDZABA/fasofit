@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../models/country_codes.dart';
 import 'atelier_dashboard.dart';
+import 'complete_profile_screen.dart';
 
 class OTPScreen extends StatefulWidget {
   const OTPScreen({super.key});
@@ -89,17 +90,31 @@ class _OTPScreenState extends State<OTPScreen>
     if (!mounted) return;
 
     if (data != null) {
-      final role = auth.userRole;
-      if (role == 'couturier' || role == 'designer') {
-        Navigator.pushAndRemoveUntil(
+      final isNewUser = data['is_new_user'] ?? false;
+      final phoneNumber = _getFullPhoneNumber();
+
+      if (isNewUser) {
+        // Nouvel utilisateur → Ecran de creation de profil
+        Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-            builder: (_) => AtelierDashboard(token: auth.userToken!),
+            builder: (_) => CompleteProfileScreen(phoneNumber: phoneNumber),
           ),
-          (route) => false,
         );
       } else {
-        Navigator.pushReplacementNamed(context, '/home');
+        // Utilisateur existant → Dashboard
+        final role = auth.userRole;
+        if (role == 'couturier' || role == 'designer') {
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(
+              builder: (_) => AtelierDashboard(token: auth.userToken!),
+            ),
+            (route) => false,
+          );
+        } else {
+          Navigator.pushReplacementNamed(context, '/home');
+        }
       }
     }
   }
@@ -283,7 +298,18 @@ class _OTPScreenState extends State<OTPScreen>
               child: TextFormField(
                 controller: _phoneController,
                 keyboardType: TextInputType.phone,
-                decoration: _inputDecoration("XX XX XX XX"),
+                maxLength: _selectedCountry.maxLength,
+                validator: (v) {
+                  if (v == null || v.isEmpty) return "Champ requis";
+                  final cleanPhone = v.replaceAll(RegExp(r'\D'), '');
+                  if (cleanPhone.length != _selectedCountry.maxLength) {
+                    return "${_selectedCountry.maxLength} chiffres requis";
+                  }
+                  return null;
+                },
+                decoration: _inputDecoration(
+                  _selectedCountry.phoneHint,
+                ).copyWith(counterText: ""),
               ),
             ),
           ],

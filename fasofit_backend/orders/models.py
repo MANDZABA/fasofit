@@ -36,7 +36,7 @@ class Commande(models.Model):
     date_livraison_prevue = models.DateField()
 
     def __str__(self):
-        return f"CMD #{self.id} - Statut: {self.statut_production}"
+        return f"Commande #{self.id} - Statut: {self.statut_production}"
 
 
 class FicheTechnique(models.Model):
